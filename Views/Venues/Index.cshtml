@@ -1,0 +1,252 @@
+@model IEnumerable<Web_Stadium.EFCore.SanBong>
+@{
+  ViewData["Title"] = "Tìm sân bóng";
+}
+
+@section Styles {
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    #venueMap {
+      height: 420px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      z-index: 0;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .map-popup-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .map-popup-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .map-popup-link {
+      display: inline-block;
+      background: var(--green);
+      color: #fff;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .map-popup-link:hover { background: var(--green2); color: #fff; }
+  </style>
+}
+
+<!-- HEADER TRANG -->
+<div style="background:var(--bg2); padding:80px 0 48px">
+  <div class="container text-center">
+    <h1 class="fw-bold" style="color:var(--text)" data-aos="fade-down">
+      Tìm sân bóng
+    </h1>
+    <p style="color:var(--muted)" data-aos="fade-up">
+      @Model.Count() sân đang hoạt động
+    </p>
+
+    <!-- FORM TÌM KIẾM -->
+    <form method="get" action="/Venues"
+      class="row g-2 justify-content-center mt-4" data-aos="fade-up">
+
+      <!-- Từ khoá -->
+      <div class="col-md-3">
+        <input type="text" name="tuKhoa"
+          class="form-control form-control-lg rounded-pill"
+          placeholder="🔍 Tìm theo tên sân..."
+          value="@ViewBag.TuKhoa" />
+      </div>
+
+      <!-- Quận -->
+      <div class="col-md-2">
+        <select name="quan" class="form-select form-select-lg rounded-pill">
+          <option value="">Tất cả quận</option>
+          @if (ViewBag.DanhSachQuan != null)
+          {
+            string curQuan = ViewBag.Quan ?? "";
+            foreach (var q in (IEnumerable<Web_Stadium.EFCore.DanhMucQuan>)ViewBag.DanhSachQuan)
+            {
+              bool selQ = curQuan == q.TenQuan;
+              <option value="@q.TenQuan" selected="@selQ">@q.TenQuan</option>
+            }
+          }
+        </select>
+      </div>
+
+      <!-- Loại sân -->
+      <div class="col-md-2">
+        <select name="loaiSan" class="form-select form-select-lg rounded-pill">
+          <option value="">Loại sân</option>
+          @if (ViewBag.DanhSachLoaiSan != null)
+          {
+            string curLoaiSan = ViewBag.LoaiSan ?? "";
+            foreach (var ls in (IEnumerable<Web_Stadium.EFCore.DanhMucLoaiSan>)ViewBag.DanhSachLoaiSan)
+            {
+              bool selLS = curLoaiSan == ls.MaLoai;
+              <option value="@ls.MaLoai" selected="@selLS">@ls.TenLoai</option>
+            }
+          }
+        </select>
+      </div>
+
+      <!-- Loại cỏ -->
+      <div class="col-md-2">
+        <select name="loaiCo" class="form-select form-select-lg rounded-pill">
+          <option value="">Loại cỏ</option>
+          @if (ViewBag.DanhSachLoaiCo != null)
+          {
+            string curLoaiCo = ViewBag.LoaiCo ?? "";
+            foreach (var lc in (IEnumerable<Web_Stadium.EFCore.DanhMucLoaiCo>)ViewBag.DanhSachLoaiCo)
+            {
+              bool selLC = curLoaiCo == lc.MaLoai;
+              <option value="@lc.MaLoai" selected="@selLC">@lc.TenLoai</option>
+            }
+          }
+        </select>
+      </div>
+
+      <!-- Sắp xếp -->
+      @{
+        string curSap = ViewBag.SapXep ?? "";
+      }
+      <div class="col-md-2">
+        <select name="sapXep" class="form-select form-select-lg rounded-pill">
+          <option value="">Mặc định</option>
+          <option value="danh_gia" selected="@(curSap == "danh_gia")">⭐ Đánh giá cao</option>
+          <option value="gia_tang" selected="@(curSap == "gia_tang")">💰 Giá thấp → cao</option>
+          <option value="gia_giam" selected="@(curSap == "gia_giam")">💰 Giá cao → thấp</option>
+        </select>
+      </div>
+
+      <div class="col-md-1">
+        <button type="submit"
+          class="btn btn-lg rounded-pill w-100 fw-bold"
+          style="background:var(--green);color:#fff;border:none">
+          Tìm
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- BẢN ĐỒ -->
+<div class="container py-4">
+  <div id="venueMap"></div>
+</div>
+
+<!-- DANH SÁCH SÂN -->
+<div class="container pb-5">
+  @if (!Model.Any())
+  {
+    <div class="text-center py-5">
+      <div style="font-size:64px">⚽</div>
+      <h4 class="text-muted mt-3">Không tìm thấy sân nào</h4>
+      <a href="/Venues" class="btn rounded-pill mt-2"
+         style="background:var(--green);color:#fff;border:none">
+        Xem tất cả sân
+      </a>
+    </div>
+  }
+
+  <div class="row g-4">
+    @{ int i = 0; }
+    @foreach (var san in Model)
+    {
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="@(i * 80)">
+        <div class="card san-card h-100">
+          @if (!string.IsNullOrEmpty(san.HinhAnh))
+          {
+            <div class="overflow-hidden">
+              <img src="@san.HinhAnh" class="card-img-top" alt="@san.TenSan" />
+            </div>
+          }
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h5 class="card-title fw-bold mb-0">@san.TenSan</h5>
+              <span class="badge bg-warning text-dark">
+                ★ @san.DanhGiaTrungBinh.ToString("F1")
+              </span>
+            </div>
+            <p class="text-muted small">📍 @san.DiaChi - @san.Quan</p>
+            <div class="d-flex gap-2 flex-wrap">
+              <span class="price-badge">Sân @san.LoaiSan người</span>
+              <span class="badge bg-light text-dark">🌱 @san.LoaiCo</span>
+              @if (san.KhungGios.Any())
+              {
+                var giaMin = san.KhungGios.Min(k => k.Gia);
+                <span class="badge" style="background:var(--green3);color:var(--green2)">
+                  từ @giaMin.ToString("N0")đ
+                </span>
+              }
+            </div>
+          </div>
+          <div class="card-footer bg-white border-0 pb-3">
+            <a href="/Venues/Details/@san.Id"
+              class="btn btn-success w-100 rounded-pill fw-bold">
+              Xem chi tiết & Đặt sân →
+            </a>
+          </div>
+        </div>
+      </div>
+      i++;
+    }
+  </div>
+</div>
+
+@section Scripts {
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      var venues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Select(s => new {
+        id        = s.Id,
+        ten       = s.TenSan,
+        diaChi    = s.DiaChi + " - " + s.Quan,
+        lat       = s.Latitude,
+        lng       = s.Longitude,
+        loaiSan   = s.LoaiSan,
+        danhGia   = s.DanhGiaTrungBinh.ToString("F1")
+      })));
+
+      var map = L.map('venueMap');
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://www.openstreetmap.org/">OpenStreetMap</a>',
+        maxZoom: 18
+      }).addTo(map);
+
+      var greenIcon = L.divIcon({
+        className: '',
+        html: '<div style="background:var(--green);color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,0.25)">⚽</div>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 32],
+        popupAnchor: [0, -34]
+      });
+
+      var bounds = [];
+      venues.forEach(function (v) {
+        if (!v.lat || !v.lng) return;
+        var marker = L.marker([v.lat, v.lng], { icon: greenIcon }).addTo(map);
+        marker.bindPopup(
+          '<div class="map-popup-title">' + v.ten + '</div>' +
+          '<div class="map-popup-meta">📍 ' + v.diaChi + '</div>' +
+          '<div class="map-popup-meta">Sân ' + v.loaiSan + ' người &nbsp;|&nbsp; ★ ' + v.danhGia + '</div>' +
+          '<a href="/Venues/Details/' + v.id + '" class="map-popup-link">Xem chi tiết →</a>'
+        );
+        bounds.push([v.lat, v.lng]);
+      });
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [40, 40] });
+      } else {
+        // Fallback: trung tâm TP.HCM
+        map.setView([10.7769, 106.7009], 12);
+      }
+    })();
+  </script>
+}

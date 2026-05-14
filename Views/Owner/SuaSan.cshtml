@@ -1,0 +1,296 @@
+﻿@model Web_Stadium.EFCore.SanBong
+
+@{
+    ViewData["Title"] = "Sửa thông tin sân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var tyLeMap = ViewBag.TyLeMap as Dictionary<string, decimal> ?? new();
+    var tyLe = tyLeMap.TryGetValue(Model.Quan ?? "", out var tl) ? tl : 0.10m;
+}
+
+<style>
+    :root {
+        --db-bg: #f8fafc;
+        --db-surface: #ffffff;
+        --db-card: #ffffff;
+        --db-border: #e2e8f0;
+        --db-muted: #475569;
+        --db-text: #0f172a;
+        --db-green: #0f6e4a;
+        --db-green-bg: rgba(15,110,74,0.08);
+        --db-green-border: rgba(15,110,74,0.2);
+    }
+
+    body {
+        background: var(--db-bg);
+        color: var(--db-text);
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .page-header {
+        background: var(--db-surface);
+        border-bottom: 1px solid var(--db-border);
+        padding: 24px 0 20px;
+    }
+
+    .sticky-nav {
+        background: var(--db-surface);
+        border-bottom: 1px solid var(--db-border);
+        padding: 12px 0;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .nav-btn {
+        font-size: 12px;
+        padding: 5px 14px;
+        border-radius: 30px;
+        border: 1px solid var(--db-border);
+        background: transparent;
+        color: var(--db-muted);
+        text-decoration: none;
+        transition: 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+        .nav-btn:hover {
+            background: var(--db-bg);
+            color: var(--db-text);
+            border-color: #cbd5e1;
+        }
+
+    .nav-btn-active {
+        background: var(--db-green-bg);
+        color: var(--db-green);
+        border-color: var(--db-green-border);
+    }
+
+    .form-card {
+        background: var(--db-card);
+        border: 1px solid var(--db-border);
+        border-radius: 20px;
+        padding: 24px;
+    }
+
+    .readonly-card {
+        background: var(--db-surface);
+        border: 1px solid var(--db-border);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .form-control, .form-select {
+        background: var(--db-surface);
+        border: 1px solid var(--db-border);
+        color: var(--db-text);
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--db-green);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(15,110,74,0.1);
+        }
+
+    .form-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--db-muted);
+        margin-bottom: 4px;
+    }
+
+    .radio-group {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 1px solid var(--db-border);
+        border-radius: 40px;
+        cursor: pointer;
+        transition: 0.15s;
+    }
+
+        .radio-option.active {
+            border-color: var(--db-green);
+            background: var(--db-green-bg);
+        }
+
+        .radio-option:hover {
+            background: var(--db-bg);
+        }
+
+    .btn-green {
+        background: var(--db-green);
+        border: none;
+        border-radius: 40px;
+        padding: 8px 28px;
+        font-weight: 500;
+        color: white;
+        transition: 0.2s;
+    }
+
+        .btn-green:hover {
+            background: #0a5338;
+            transform: translateY(-1px);
+        }
+
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--db-border);
+        border-radius: 40px;
+        padding: 8px 24px;
+        color: var(--db-muted);
+        text-decoration: none;
+    }
+
+        .btn-outline:hover {
+            background: var(--db-bg);
+            color: var(--db-text);
+            border-color: #cbd5e1;
+        }
+</style>
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div>
+                <div class="text-muted mb-1" style="font-size: 11px; letter-spacing: 1px;">OWNER / CHỈNH SỬA SÂN</div>
+                <h1 style="font-size: 2rem; font-weight: 700; margin: 0;">Sửa thông tin <span style="color: var(--db-green);">@Model.TenSan</span></h1>
+                <p class="text-muted mt-2 mb-0">Chỉ có thể sửa mô tả, tỷ lệ cọc và trạng thái hiển thị.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sticky-nav">
+    <div class="container">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="/Owner" class="nav-btn">📊 Tổng quan</a>
+            <a href="/Owner/DanhSachSan" class="nav-btn nav-btn-active">🏟️ Danh sách sân</a>
+            <a href="/Owner/KhungGio?sanId=@Model.Id" class="nav-btn">⏰ Khung giờ</a>
+            <a href="/Owner/KhoDichVu?sanId=@Model.Id" class="nav-btn">💼 Dịch vụ</a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-3">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Thông tin cố định (đã ký hợp đồng) -->
+            <div class="readonly-card">
+                <div class="text-muted mb-3" style="font-size: 11px; letter-spacing: 1px;">
+                    <i class="fas fa-lock me-1"></i> THÔNG TIN ĐÃ KÝ HỢP ĐỒNG – KHÔNG THỂ THAY ĐỔI
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6"><span class="text-muted">Địa chỉ:</span> @Model.DiaChi</div>
+                    <div class="col-md-6"><span class="text-muted">Khu vực:</span> @Model.Quan, @Model.ThanhPho</div>
+                    <div class="col-md-6"><span class="text-muted">Loại sân:</span> @Model.LoaiSan người</div>
+                    <div class="col-md-6"><span class="text-muted">Loại cỏ:</span> @Model.LoaiCo</div>
+                    <div class="col-md-6"><span class="text-muted">Hoa hồng:</span> <span class="fw-semibold" style="color: var(--db-green);">@((tyLe * 100).ToString("F0"))%</span></div>
+                    <div class="col-md-6">
+                        <span class="text-muted">Trạng thái duyệt:</span>
+                        <span class="fw-semibold" style="color: @(Model.TrangThaiDuyet == "DaDuyet" ? "var(--db-green)" : (Model.TrangThaiDuyet == "TuChoi" ? "#dc2626" : "#f59e0b"));">
+                            @(Model.TrangThaiDuyet == "DaDuyet" ? "Đã duyệt" : Model.TrangThaiDuyet == "TuChoi" ? "Từ chối" : "Chờ duyệt")
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form sửa thông tin -->
+            <div class="form-card">
+                <div class="text-muted mb-3" style="font-size: 11px; letter-spacing: 1px;">
+                    <i class="fas fa-pen me-1"></i> CÁC THÔNG TIN CÓ THỂ CHỈNH SỬA
+                </div>
+
+                <form method="post" action="/Owner/SuaSan/@Model.Id">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-4">
+                        <label class="form-label">MÔ TẢ CƠ SỞ</label>
+                        <textarea name="moTa" rows="4" class="form-control" placeholder="Giới thiệu ngắn về cơ sở, tiện ích, ưu điểm...">@Model.MoTa</textarea>
+                        <div class="small text-muted mt-1">Hiển thị trên trang chi tiết sân cho người dùng xem.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">TỶ LỆ ĐẶT CỌC</label>
+                        <div class="radio-group">
+                            @foreach (var opt in new[] { (0.30m, "30%", "Phổ biến"), (0.40m, "40%", ""), (0.50m, "50%", "Cao") })
+                            {
+                                var isChecked = Model.TyLeCoc == opt.Item1;
+                                <label class="radio-option @(isChecked ? "active" : "")">
+                                    <input type="radio" name="tyLeCoc" value="@opt.Item1" @(isChecked ? "checked" : "") style="accent-color: var(--db-green);" />
+                                    <div>
+                                        <div class="fw-semibold">@opt.Item2</div>
+                                        @if (!string.IsNullOrEmpty(opt.Item3))
+                                        {
+                                            <div class="small text-muted">@opt.Item3</div>
+                                        }
+                                    </div>
+                                </label>
+                            }
+                        </div>
+                        <div class="small text-muted mt-2">Khách hàng phải thanh toán phần trăm này khi đặt sân. Phần còn lại trả khi đến.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="d-flex align-items-center gap-3" style="cursor: pointer;">
+                            <input type="checkbox" name="isHidden" value="true" @(Model.IsHidden ? "checked" : "") style="width: 18px; height: 18px; accent-color: #f59e0b;" />
+                            <div>
+                                <div class="fw-semibold">Tạm ẩn sân</div>
+                                <div class="small text-muted">Sân sẽ không hiển thị cho người dùng đặt. Dùng khi bảo trì hoặc tạm dừng hoạt động.</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a href="/Owner/DanhSachSan" class="btn-outline"><i class="fas fa-arrow-left me-1"></i> Huỷ</a>
+                        <button type="submit" class="btn-green">
+                            <i class="fas fa-save me-2"></i> Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Thêm hiệu ứng active cho radio khi click
+        document.querySelectorAll('.radio-option').forEach(opt => {
+            opt.addEventListener('click', function(e) {
+                const radio = this.querySelector('input[type="radio"]');
+                if (radio) radio.checked = true;
+                document.querySelectorAll('.radio-option').forEach(o => o.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+}

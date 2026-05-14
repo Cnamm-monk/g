@@ -1,0 +1,191 @@
+is_global = true
+build_property.TargetFramework = net8.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v8.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = Web_Stadium
+build_property.RootNamespace = Web_Stadium
+build_property.ProjectDir = D:\Nam3_Ki2\CNLTTH\_pitchhub_export\Web_Stadium\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 8.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = D:\Nam3_Ki2\CNLTTH\_pitchhub_export\Web_Stadium
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 8.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/AuditLog.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQXVkaXRMb2cuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/BaoCao.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQmFvQ2FvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/DuyetSan.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRHV5ZXRTYW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/KhieuNai.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cS2hpZXVOYWkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/MasterData.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cTWFzdGVyRGF0YS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/QuanLyUser.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cUXVhbkx5VXNlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Admin/XemHopDong.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cWGVtSG9wRG9uZy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Auth/ForgotPassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxGb3Jnb3RQYXNzd29yZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Auth/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Auth/Profile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxQcm9maWxlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Auth/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Auth/ResetPassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxSZXNldFBhc3N3b3JkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Booking/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Booking/MyBookings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQm9va2luZ1xNeUJvb2tpbmdzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Matchmaking/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWF0Y2htYWtpbmdcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Matchmaking/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWF0Y2htYWtpbmdcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/BaoCao.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcQmFvQ2FvLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/DangKySan.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcRGFuZ0t5U2FuLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/DanhSachSan.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcRGFuaFNhY2hTYW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/KhoDichVu.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcS2hvRGljaFZ1LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/KhungGio.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcS2h1bmdHaW8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/QuanLyStaff.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcUXVhbkx5U3RhZmYuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/SuaSan.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcU3VhU2FuLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Owner/XemHopDong.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcT3duZXJcWGVtSG9wRG9uZy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Shared/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Staff/CheckIn.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQ2hlY2tJbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Staff/CheckOut.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQ2hlY2tPdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Staff/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Staff/POS.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcUE9TLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Staff/SuCo.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcU3VDby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Venues/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudWVzXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Venues/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudWVzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Venues/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcVmVudWVzXF9WaWV3SW1wb3J0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nam3_Ki2/CNLTTH/_pitchhub_export/Web_Stadium/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-3ubwhnk123

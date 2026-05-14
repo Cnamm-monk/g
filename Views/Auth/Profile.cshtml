@@ -1,0 +1,153 @@
+@model Web_Stadium.EFCore.User
+
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var roleLabel = Model.VaiTro switch {
+        "Admin"  => "Quản trị viên",
+        "Owner"  => "Chủ sân",
+        "Staff"  => "Nhân viên",
+        _        => "Thành viên"
+    };
+    var roleColor = Model.VaiTro switch {
+        "Admin"  => "#F59E0B",
+        "Owner"  => "#0EA5E9",
+        "Staff"  => "#8B5CF6",
+        _        => "#16C47F"
+    };
+    var nameParts = Model.HoTen.Trim().Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+    var initials  = nameParts.Length >= 2
+        ? $"{nameParts[0][0]}{nameParts[^1][0]}"
+        : (Model.HoTen.Length > 0 ? Model.HoTen[0].ToString() : "?");
+    initials = initials.ToUpper();
+}
+
+@section Styles {
+<style>
+.profile-wrap      { max-width: 860px; margin: 110px auto 60px; padding: 0 16px; }
+.profile-header    { display: flex; align-items: center; gap: 24px; background: var(--bg3);
+                     border: 1px solid var(--border); border-radius: 20px; padding: 28px 32px;
+                     margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.profile-avatar    { width: 80px; height: 80px; border-radius: 50%; display: flex;
+                     align-items: center; justify-content: center; font-size: 30px;
+                     font-weight: 700; color: #fff; flex-shrink: 0; }
+.profile-meta h2   { margin: 0; font-size: 22px; color: var(--text); font-family: var(--ff-h); }
+.profile-meta span { font-size: 13px; color: var(--muted); }
+.profile-badge     { display: inline-block; padding: 3px 12px; border-radius: 20px;
+                     font-size: 12px; font-weight: 600; color: #fff; margin-left: 8px; }
+
+.profile-grid      { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@@media (max-width: 640px) { .profile-grid { grid-template-columns: 1fr; } }
+
+.profile-card      { background: var(--bg3); border: 1px solid var(--border);
+                     border-radius: 16px; padding: 24px 28px; box-shadow: var(--shadow-sm); }
+.profile-card h3   { font-size: 15px; font-weight: 700; color: var(--text); margin: 0 0 20px;
+                     padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.pf-label          { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.pf-input          { width: 100%; padding: 10px 14px; border: 1px solid var(--border);
+                     border-radius: 10px; font-size: 14px; color: var(--text);
+                     background: var(--bg2); outline: none; margin-bottom: 14px;
+                     transition: border-color .2s; box-sizing: border-box; }
+.pf-input:focus    { border-color: var(--green); background: #fff; }
+.pf-input[disabled]{ color: var(--muted); cursor: not-allowed; }
+.pf-btn            { width: 100%; padding: 11px; border: none; border-radius: 10px;
+                     background: var(--green); color: #fff; font-size: 14px;
+                     font-weight: 600; cursor: pointer; transition: background .2s; margin-top: 4px; }
+.pf-btn:hover      { background: var(--green2); }
+.pf-info-row       { display: flex; justify-content: space-between; padding: 10px 0;
+                     border-bottom: 1px solid var(--border); font-size: 14px; }
+.pf-info-row:last-child { border-bottom: none; }
+.pf-info-row span:first-child { color: var(--muted); }
+.pf-info-row span:last-child  { color: var(--text); font-weight: 500; }
+</style>
+}
+
+<div class="profile-wrap">
+
+    <div class="profile-header">
+        <div class="profile-avatar" style="background: @roleColor">@initials</div>
+        <div class="profile-meta">
+            <h2>
+                @Model.HoTen
+                <span class="profile-badge" style="background:@roleColor">@roleLabel</span>
+            </h2>
+            <span>@Model.Email &nbsp;·&nbsp; Thành viên từ @Model.NgayTao.ToString("dd/MM/yyyy")</span>
+        </div>
+    </div>
+
+    <div class="profile-grid">
+
+        @* Thông tin cá nhân *@
+        <div class="profile-card">
+            <h3>Thông tin cá nhân</h3>
+            <form method="post" action="/Auth/Profile">
+                <div class="pf-label">Họ và tên</div>
+                <input class="pf-input" type="text" name="hoTen" value="@Model.HoTen" required />
+
+                <div class="pf-label">Email</div>
+                <input class="pf-input" type="email" value="@Model.Email" disabled />
+
+                <div class="pf-label">Số điện thoại</div>
+                <input class="pf-input" type="tel" name="soDienThoai"
+                       value="@Model.SoDienThoai" maxlength="15"
+                       placeholder="VD: 0901234567" />
+
+                <div class="pf-label">Vai trò</div>
+                <input class="pf-input" value="@roleLabel" disabled />
+
+                <button type="submit" class="pf-btn">Lưu thay đổi</button>
+            </form>
+        </div>
+
+        @* Đổi mật khẩu *@
+        <div class="profile-card">
+            <h3>Đổi mật khẩu</h3>
+            <form method="post" action="/Auth/DoiMatKhau" id="pwForm">
+                <div class="pf-label">Mật khẩu hiện tại</div>
+                <input class="pf-input" type="password" name="matKhauCu"
+                       placeholder="Nhập mật khẩu hiện tại" required />
+
+                <div class="pf-label">Mật khẩu mới</div>
+                <input class="pf-input" type="password" name="matKhauMoi" id="pwNew"
+                       placeholder="Tối thiểu 6 ký tự" minlength="6" required />
+
+                <div class="pf-label">Xác nhận mật khẩu mới</div>
+                <input class="pf-input" type="password" id="pwConf"
+                       placeholder="Nhập lại mật khẩu mới" required />
+                <input type="hidden" name="xacNhan" id="xacNhanHidden" />
+
+                <button type="submit" class="pf-btn" style="background:var(--blue)">Đổi mật khẩu</button>
+            </form>
+
+            <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+                <div class="pf-info-row">
+                    <span>Ngày tạo tài khoản</span>
+                    <span>@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="pf-info-row">
+                    <span>Trạng thái</span>
+                    <span style="color:@(Model.IsActive ? "var(--green)" : "var(--red)")">
+                        @(Model.IsActive ? "Đang hoạt động" : "Bị khoá")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.getElementById('pwForm').addEventListener('submit', function(e) {
+        var pw = document.getElementById('pwNew').value;
+        var cf = document.getElementById('pwConf').value;
+        if (pw !== cf) {
+            e.preventDefault();
+            alert('Mật khẩu xác nhận không khớp!');
+            return;
+        }
+        document.getElementById('xacNhanHidden').value = cf;
+    });
+</script>
+}

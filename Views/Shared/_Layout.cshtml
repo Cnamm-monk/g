@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ⚽ PitchHub.vn</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
+
+    <link rel="stylesheet" href="~/css/custom.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+    <nav class="navbar-custom">
+        <div class="container nav-wrapper">
+            <div class="nav-left">
+                <div class="brand-wrapper">
+                    <a class="nav-logo" href="/">PITCH<span>HUB⚽</span></a>
+                </div>
+            </div>
+
+            <div class="nav-center">
+                <ul class="nav-links">
+                    <li><a href="/">Trang Chủ</a></li>
+                    <li><a href="/Venues">Tìm Sân</a></li>
+                    <li><a href="/Matchmaking">Tìm Đối Thủ</a></li>
+                    @using Web_Stadium.Controllers
+                    @using System.Security.Claims
+                    @inject IConfiguration Config
+                    @{
+                        var token = Context.Request.Cookies["jwt"];
+                        string? role = null;
+                        string? userName = null;
+
+                        if (!string.IsNullOrEmpty(token))
+                        {
+                            var principal = TokenHelper.DocToken(token, Config);
+                            if (principal != null)
+                            {
+                                role = principal.FindFirst(ClaimTypes.Role)?.Value;
+                                userName = principal.FindFirst(ClaimTypes.Name)?.Value;
+                            }
+                        }
+                    }
+                    @if (!string.IsNullOrEmpty(role))
+                    {
+                        <li><a href="/Booking/MyBookings">Lịch Đặt</a></li>
+                        @if (role == "Admin")
+                        {
+                            <li><a href="/Admin">Quản trị</a></li>
+                        }
+                        @if (role == "Owner")
+                        {
+                            <li><a href="/Owner">Chủ sân</a></li>
+                        }
+                        @if (role == "Staff")
+                        {
+                            <li><a href="/Staff">Nhân viên</a></li>
+                        }
+                    }
+                </ul>
+            </div>
+
+            <div class="nav-right">
+                @if (!string.IsNullOrEmpty(role))
+                {
+                    // Tạo chữ cái đầu từ tên
+                    var nameParts = (userName ?? "U").Trim().Split(' ',
+                        StringSplitOptions.RemoveEmptyEntries);
+                    var initials = nameParts.Length >= 2
+                        ? $"{nameParts[0][0]}{nameParts[^1][0]}"
+                        : (userName?.Length > 0 ? userName![0].ToString() : "?");
+                    initials = initials.ToUpper();
+
+                    var avatarColor = role switch {
+                        "Admin" => "#F59E0B",
+                        "Owner" => "#0EA5E9",
+                        "Staff" => "#8B5CF6",
+                        _       => "#16C47F"
+                    };
+                    var roleLabel = role switch {
+                        "Admin" => "Admin",
+                        "Owner" => "Chủ sân",
+                        "Staff" => "Nhân viên",
+                        _       => "Thành viên"
+                    };
+                    <div class="nav-user-wrap" id="navUserDrop">
+                        <button class="nav-avatar-btn" onclick="toggleUserMenu()" aria-label="Tài khoản">
+                            <span class="nav-avatar-circle"
+                                  style="background:@avatarColor">
+                                @initials
+                            </span>
+                            <span class="nav-user-name">@(nameParts.Last())</span>
+                            <svg class="nav-drop-arrow" xmlns="http://www.w3.org/2000/svg"
+                                 width="12" height="12" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div class="nav-dropdown" id="navDropMenu">
+                            <div class="nav-drop-header">
+                                <span class="nav-drop-name">@userName</span>
+                                <span class="nav-drop-role"
+                                      style="color:@avatarColor">@roleLabel</span>
+                            </div>
+                            <div class="nav-drop-divider"></div>
+                            @if (role == "Admin")
+                            {
+                                <a href="/Admin" class="nav-drop-item">⚙️ Quản trị hệ thống</a>
+                            }
+                            @if (role == "Owner")
+                            {
+                                <a href="/Owner" class="nav-drop-item">🏟️ Dashboard chủ sân</a>
+                            }
+                            @if (role == "Staff")
+                            {
+                                <a href="/Staff" class="nav-drop-item">👷 Giao diện nhân viên</a>
+                            }
+                            @if (role == "User")
+                            {
+                                <a href="/Booking/MyBookings" class="nav-drop-item">📋 Lịch đặt của tôi</a>
+                            }
+                            <a href="/Auth/Profile" class="nav-drop-item">👤 Hồ sơ cá nhân</a>
+                            <div class="nav-drop-divider"></div>
+                            <a href="/Auth/Logout" class="nav-drop-item nav-drop-logout">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                    <polyline points="16 17 21 12 16 7"/>
+                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                                Đăng xuất
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="user-info-box">
+                        <a href="/Auth/Login" class="ihb-btn">
+                            <span class="ihb-dot"></span>
+                            <span class="ihb-label">Đăng nhập</span>
+                            <span class="ihb-hover-label">
+                                Đăng nhập
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                                     fill="none" stroke="currentColor" stroke-width="2.5"
+                                     stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                                </svg>
+                            </span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </nav>
+
+    @* Toast thông báo Success *@
+    @if (TempData["Success"] != null)
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index:9999;margin-top:70px">
+            <div class="toast show align-items-center text-bg-success border-0">
+                <div class="d-flex">
+                    <div class="toast-body">✅ @TempData["Success"]</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* Toast thông báo Error *@
+    @if (TempData["Error"] != null)
+    {
+        <div class="position-fixed top-0 end-0 p-3" style="z-index:9999;margin-top:70px">
+            <div class="toast show align-items-center text-bg-danger border-0">
+                <div class="d-flex">
+                    <div class="toast-body">❌ @TempData["Error"]</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    @RenderBody()
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>AOS.init({ duration: 800, once: true });</script>
+
+    @* Tự động ẩn toast sau 4 giây *@
+    <script>
+        document.querySelectorAll('.toast').forEach(function(el) {
+            setTimeout(function() { el.style.display = 'none'; }, 4000);
+        });
+
+        // Avatar dropdown toggle
+        function toggleUserMenu() {
+            var menu = document.getElementById('navDropMenu');
+            if (menu) menu.classList.toggle('open');
+        }
+        document.addEventListener('click', function(e) {
+            var wrap = document.getElementById('navUserDrop');
+            if (wrap && !wrap.contains(e.target)) {
+                var menu = document.getElementById('navDropMenu');
+                if (menu) menu.classList.remove('open');
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
