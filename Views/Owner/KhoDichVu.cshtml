@@ -255,18 +255,20 @@
                             </td>
                             <td>
                                 <div class="flex-actions">
-                                    <!-- Form cập nhật giá + tồn kho -->
+                                    <!-- Form cập nhật giá + tồn kho (giữ nguyên trạng thái) -->
                                     <form method="post" action="/Owner/CapNhatDichVu" class="d-flex gap-2 align-items-center">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="dichVuId" value="@dv.Id" />
                                         <input type="number" name="gia" value="@dv.Gia" step="1000" class="form-control-inline" />
                                         <input type="number" name="tonKho" value="@dv.TonKho" class="form-control-inline" />
-                                        
+                                        <!-- THÊM DÒNG NÀY: giữ nguyên isActive hiện tại -->
+                                        <input type="hidden" name="isActive" value="@(dv.IsActive ? "true" : "false")" />
                                         <button type="submit" class="btn-outline-sm" title="Cập nhật giá và tồn kho">
                                             <i class="fas fa-save"></i> Cập nhật
                                         </button>
                                     </form>
-                                    <!-- Form bật/tắt trạng thái -->
+
+                                    <!-- Form bật/tắt trạng thái (giữ nguyên giá và tồn kho) -->
                                     <form method="post" action="/Owner/CapNhatDichVu" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="dichVuId" value="@dv.Id" />
@@ -310,7 +312,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">GIÁ BÁN (đ)</label>
-                        <input type="number" name="gia" class="form-control" required min="0" step="1000" />
+                        <input type="number" name="gia" class="form-control" required min   ="0" step="1000" />
                     </div>
                     <div class="mb-3">
                         <label class="form-label">TỒN KHO BAN ĐẦU</label>

@@ -262,11 +262,11 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
             TempData["Success"] = $"Đã gửi đăng ký sân \"{san.TenSan}\"! Admin sẽ xem xét và phê duyệt sớm nhất.";
             return RedirectToAction("DanhSachSan");
         }
-
         // ══════════════════════════════════════════════════════════
         // 4. SỬA THÔNG TIN SÂN
         // ══════════════════════════════════════════════════════════
-        public async Task<IActionResult> SuaSan(int sanId)
+        [HttpGet]
+        public async Task<IActionResult> SuaSan(int sanId)  // Đã sửa
         {
             var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == sanId);
             if (san == null) return NotFound();
@@ -282,9 +282,10 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
         }
 
         [HttpPost]
-        public async Task<IActionResult> SuaSan(int sanId, string moTa, decimal tyLeCoc, bool isHidden)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SuaSan(int id, string moTa, decimal tyLeCoc, bool isHidden)  // Đã sửa
         {
-            var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == sanId);
+            var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == id);
             if (san == null) return NotFound();
             san.MoTa = moTa;
             san.TyLeCoc = tyLeCoc;
@@ -293,7 +294,6 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
             TempData["Success"] = $"Đã cập nhật thông tin \"{san.TenSan}\"!";
             return RedirectToAction("DanhSachSan");
         }
-
         // ══════════════════════════════════════════════════════════
         // 5. KHUNG GIỜ & BẢNG GIÁ
         // ══════════════════════════════════════════════════════════
@@ -442,18 +442,19 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> KhoaStaff(int staffId, bool isActive)
         {
             var ownerId = GetOwnerId();
             var staff = await _context.Users
                 .FirstOrDefaultAsync(u => u.Id == staffId && u.OwnerIdCuaStaff == ownerId);
             if (staff == null) return NotFound();
-            staff.IsActive = isActive;
+
+            staff.IsActive = isActive;   // isActive từ form: true = mở, false = khóa
             await _context.SaveChangesAsync();
             TempData["Success"] = $"{(isActive ? "Mở khoá" : "Khoá")} tài khoản {staff.HoTen}!";
             return RedirectToAction("QuanLyStaff");
         }
-
         // ══════════════════════════════════════════════════════════
         // 7. KHO DỊCH VỤ
         // ══════════════════════════════════════════════════════════

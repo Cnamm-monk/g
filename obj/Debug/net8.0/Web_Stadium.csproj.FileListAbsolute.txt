@@ -152,3 +152,4 @@ D:\Nam3_Ki2\CNLTTH\_pitchhub_export\Web_Stadium\obj\Debug\net8.0\Web_Stadium.pdb
 D:\Nam3_Ki2\CNLTTH\_pitchhub_export\Web_Stadium\obj\Debug\net8.0\Web_Stadium.genruntimeconfig.cache
 D:\Nam3_Ki2\CNLTTH\_pitchhub_export\Web_Stadium\obj\Debug\net8.0\ref\Web_Stadium.dll
 D:\Nam3_Ki2\CNLTTH\_pitchhub_export\Web_Stadium\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+D:\Nam3_Ki2\CNLTTH\_pitchhub_export\Web_Stadium\obj\Debug\net8.0\Web_Stadium.sourcelink.json

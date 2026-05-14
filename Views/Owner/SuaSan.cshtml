@@ -23,7 +23,7 @@
     body {
         background: var(--db-bg);
         color: var(--db-text);
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        font-family: 'Inter', system-ui, sans-serif;
     }
 
     .page-header {
@@ -49,10 +49,10 @@
         background: transparent;
         color: var(--db-muted);
         text-decoration: none;
-        transition: 0.15s;
         display: inline-flex;
         align-items: center;
         gap: 5px;
+        transition: 0.15s;
     }
 
         .nav-btn:hover {
@@ -82,16 +82,17 @@
         margin-bottom: 24px;
     }
 
-    .form-control, .form-select {
+    .form-control {
         background: var(--db-surface);
         border: 1px solid var(--db-border);
         color: var(--db-text);
         border-radius: 12px;
         padding: 8px 12px;
         font-size: 14px;
+        width: 100%;
     }
 
-        .form-control:focus, .form-select:focus {
+        .form-control:focus {
             border-color: var(--db-green);
             outline: none;
             box-shadow: 0 0 0 3px rgba(15,110,74,0.1);
@@ -126,10 +127,6 @@
             background: var(--db-green-bg);
         }
 
-        .radio-option:hover {
-            background: var(--db-bg);
-        }
-
     .btn-green {
         background: var(--db-green);
         border: none;
@@ -159,6 +156,10 @@
             color: var(--db-text);
             border-color: #cbd5e1;
         }
+
+    .alert-custom {
+        border-radius: 16px;
+    }
 </style>
 
 <div class="page-header">
@@ -203,7 +204,7 @@
                 </div>
             }
 
-            <!-- Thông tin cố định (đã ký hợp đồng) -->
+            <!-- Thông tin cố định -->
             <div class="readonly-card">
                 <div class="text-muted mb-3" style="font-size: 11px; letter-spacing: 1px;">
                     <i class="fas fa-lock me-1"></i> THÔNG TIN ĐÃ KÝ HỢP ĐỒNG – KHÔNG THỂ THAY ĐỔI
@@ -223,13 +224,13 @@
                 </div>
             </div>
 
-            <!-- Form sửa thông tin -->
+            <!-- Form sửa thông tin (dùng route id) -->
             <div class="form-card">
                 <div class="text-muted mb-3" style="font-size: 11px; letter-spacing: 1px;">
                     <i class="fas fa-pen me-1"></i> CÁC THÔNG TIN CÓ THỂ CHỈNH SỬA
                 </div>
 
-                <form method="post" action="/Owner/SuaSan/@Model.Id">
+                <form method="post" asp-action="SuaSan" asp-route-id="@Model.Id">
                     @Html.AntiForgeryToken()
 
                     <div class="mb-4">
@@ -283,7 +284,7 @@
 
 @section Scripts {
     <script>
-        // Thêm hiệu ứng active cho radio khi click
+        // Active radio effect
         document.querySelectorAll('.radio-option').forEach(opt => {
             opt.addEventListener('click', function(e) {
                 const radio = this.querySelector('input[type="radio"]');

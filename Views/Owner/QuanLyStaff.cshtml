@@ -312,8 +312,9 @@
                                     </form>
                                     <!-- Form khoá/mở -->
                                     <form method="post" action="/Owner/KhoaStaff" style="display: inline;">
+                                        @Html.AntiForgeryToken()
                                         <input type="hidden" name="staffId" value="@staff.Id" />
-                                        <input type="hidden" name="isActive" value="@(!staff.IsActive)" />
+                                        <input type="hidden" name="isActive" value="@(staff.IsActive ? "false" : "true")" />
                                         <button type="submit" class="btn-outline-sm @(staff.IsActive ? "btn-outline-danger-sm" : "btn-outline-success-sm")">
                                             @(staff.IsActive ? "🔒 Khoá" : "🔓 Mở khoá")
                                         </button>
