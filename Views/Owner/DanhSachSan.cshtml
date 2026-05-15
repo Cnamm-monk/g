@@ -168,6 +168,7 @@
             <a href="/Owner" class="nav-btn">📊 Tổng quan</a>
             <a href="/Owner/DanhSachSan" class="nav-btn nav-btn-active">🏟️ Danh sách sân</a>
             <a href="/Owner/DangKySan" class="nav-btn">➕ Đăng ký sân</a>
+            <a href="/Owner/DanhSachDonDat" class="nav-btn">📋 Duyệt lịch</a>
             <a href="/Owner/QuanLyStaff" class="nav-btn">👷 Nhân viên</a>
             <a href="/Owner/BaoCao" class="nav-btn">📈 Báo cáo</a>
         </div>
@@ -243,9 +244,17 @@
                             <a href="/Owner/KhoDichVu?sanId=@san.Id" class="btn-outline-custom">
                                 <i class="fas fa-box"></i> Dịch vụ
                             </a>
-                            <a href="/Owner/SuaSan?sanId=@san.Id" class="btn-outline-custom">
-                                <i class="fas fa-edit"></i> Sửa
-                            </a>
+                            <a href="/Owner/SuaSan/@san.Id" class="btn-outline-custom">
+    <i class="fas fa-sliders-h"></i> Cấu hình
+</a>
+<form method="post" action="/Owner/ToggleHideSan" style="display: inline;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@san.Id" />
+    <button type="submit" class="btn-outline-custom" 
+            style="@(san.IsHidden ? "border-color: var(--db-green); color: var(--db-green);" : "")">
+        @(san.IsHidden ? "🔓 Hiện" : "🔒 Ẩn")
+    </button>
+</form>
                         </div>
                     </div>
                 </div>

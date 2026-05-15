@@ -266,16 +266,10 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
         // 4. SỬA THÔNG TIN SÂN
         // ══════════════════════════════════════════════════════════
         [HttpGet]
-        public async Task<IActionResult> SuaSan(int sanId)  // Đã sửa
+        public async Task<IActionResult> SuaSan(int id)
         {
-            var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == sanId);
+            var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == id);
             if (san == null) return NotFound();
-
-            ViewBag.TyLeMap = await _context.DanhMucQuans
-                .Include(q => q.VungKhuVuc)
-                .Where(q => q.VungKhuVuc != null)
-                .ToDictionaryAsync(q => q.TenQuan, q => q.VungKhuVuc!.TyLeHoaHong);
-
             ViewBag.LoaiSans = await _context.DanhMucLoaiSans.Where(l => l.IsActive).ToListAsync();
             ViewBag.LoaiCos = await _context.DanhMucLoaiCos.Where(l => l.IsActive).ToListAsync();
             return View(san);
@@ -283,15 +277,40 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SuaSan(int id, string moTa, decimal tyLeCoc, bool isHidden)  // Đã sửa
+        public async Task<IActionResult> SuaSan(int id, string moTa, decimal tyLeCoc, bool isHidden,
+            int thoiGianGiuCho, int thoiGianHuyTruocGioDa,
+            decimal phanTramHoanCocDungHan, decimal phanTramHoanCocTreHan)
         {
             var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == id);
             if (san == null) return NotFound();
+
             san.MoTa = moTa;
             san.TyLeCoc = tyLeCoc;
             san.IsHidden = isHidden;
+            san.ThoiGianGiuCho = thoiGianGiuCho;
+            san.ThoiGianHuyTruocGioDa = thoiGianHuyTruocGioDa;
+            san.PhanTramHoanCocDungHan = phanTramHoanCocDungHan / 100;   // từ % sang decimal
+            san.PhanTramHoanCocTreHan = phanTramHoanCocTreHan / 100;
+
             await _context.SaveChangesAsync();
-            TempData["Success"] = $"Đã cập nhật thông tin \"{san.TenSan}\"!";
+            TempData["Success"] = $"Đã cập nhật cấu hình cho sân \"{san.TenSan}\".";
+            return RedirectToAction("DanhSachSan");
+        }
+        // POST: /Owner/ToggleHideSan
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleHideSan(int id)
+        {
+            var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == id);
+            if (san == null) return NotFound();
+
+            san.IsHidden = !san.IsHidden;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = san.IsHidden
+                ? $"Sân \"{san.TenSan}\" đã được ẩn khỏi danh sách tìm kiếm."
+                : $"Sân \"{san.TenSan}\" đã được hiển thị trở lại.";
+
             return RedirectToAction("DanhSachSan");
         }
         // ══════════════════════════════════════════════════════════
@@ -440,6 +459,31 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
             TempData["Success"] = $"Đã gán {staff.HoTen} vào \"{san.TenSan}\"!";
             return RedirectToAction("QuanLyStaff");
         }
+        // POST: /Owner/XoaGanSanChoStaff
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> XoaGanSanChoStaff(int staffId, int sanBongId)
+        {
+            var ownerId = GetOwnerId();
+            var staff = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == staffId && u.OwnerIdCuaStaff == ownerId);
+            var san = await SanCuaToi().FirstOrDefaultAsync(s => s.Id == sanBongId);
+            if (staff == null || san == null) return NotFound();
+
+            var gan = await _context.StaffSanPhanCongs
+                .FirstOrDefaultAsync(p => p.StaffId == staffId && p.SanBongId == sanBongId);
+            if (gan != null)
+            {
+                _context.StaffSanPhanCongs.Remove(gan);
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"Đã gỡ nhân viên {staff.HoTen} khỏi sân {san.TenSan}.";
+            }
+            else
+            {
+                TempData["Error"] = "Không tìm thấy phân công này.";
+            }
+            return RedirectToAction("QuanLyStaff");
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -517,20 +561,171 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
             TempData["Success"] = $"Đã cập nhật dịch vụ \"{dv.TenDichVu}\"!";
             return RedirectToAction("KhoDichVu", new { sanId = dv.SanBongId });
         }
+        // ===================== QUẢN LÝ ĐÁNH GIÁ & PHẢN HỒI =====================
 
+        // GET: /Owner/DanhSachDanhGia
+        public async Task<IActionResult> DanhSachDanhGia(int? sanId = null, int? soSao = null)
+        {
+            var ownerId = GetOwnerId();
+            var query = _context.DanhGias
+                .Include(d => d.SanBong)
+                .Include(d => d.User)
+                .Include(d => d.DatSan)
+                .Where(d => d.SanBong.OwnerId == ownerId);
+
+            if (sanId.HasValue && sanId.Value > 0)
+            {
+                query = query.Where(d => d.SanBongId == sanId.Value);
+            }
+
+            if (soSao.HasValue && soSao.Value >= 1 && soSao.Value <= 5)
+            {
+                query = query.Where(d => d.SoSao == soSao.Value);
+            }
+
+            var danhSach = await query
+                .OrderByDescending(d => d.NgayDanhGia)
+                .ToListAsync();
+
+            // Lấy danh sách sân của owner để hiển thị dropdown lọc
+            var dsSan = await SanCuaToi()
+                .Where(s => s.TrangThaiDuyet == "DaDuyet")
+                .Select(s => new { s.Id, s.TenSan })
+                .ToListAsync();
+            ViewBag.DanhSachSan = dsSan;
+            ViewBag.SelectedSanId = sanId;
+            ViewBag.SelectedSoSao = soSao;
+
+            return View(danhSach);
+        }
+
+        // POST: /Owner/PhanHoiDanhGia
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> PhanHoiDanhGia(int id, string phanHoi)
+        {
+            var danhGia = await _context.DanhGias
+                .Include(d => d.SanBong)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (danhGia == null) return NotFound();
+
+            var ownerId = GetOwnerId();
+            if (danhGia.SanBong.OwnerId != ownerId)
+                return Unauthorized();
+
+            // Lưu phản hồi (cần thêm cột PhanHoiOwner trong bảng DanhGias nếu chưa có)
+            // Nếu chưa có cột, thêm migration hoặc dùng NotMapped + lưu riêng bảng PhanHoiDanhGia
+            // Ở đây giả sử bạn đã có cột PhanHoiOwner (nvarchar(max)) trong bảng DanhGias
+            danhGia.PhanHoiOwner = phanHoi;
+            danhGia.NgayPhanHoi = DateTime.Now;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Đã gửi phản hồi đến khách hàng.";
+            return RedirectToAction("DanhSachDanhGia", new { sanId = ViewBag.SelectedSanId, soSao = ViewBag.SelectedSoSao });
+        }
+        // ===================== QUẢN LÝ ĐƠN ĐẶT SÂN =====================
+
+        // GET: /Owner/DanhSachDonDat
+        public async Task<IActionResult> DanhSachDonDat(string status = "ChoDuyet")
+        {
+            var ownerId = GetOwnerId();
+            var query = _context.DatSans
+                .Include(d => d.KhungGio).ThenInclude(k => k.SanBong)
+                .Include(d => d.User)
+                .Where(d => d.KhungGio.SanBong.OwnerId == ownerId);
+
+            if (!string.IsNullOrEmpty(status) && status != "All")
+            {
+                query = query.Where(d => d.TrangThai == status);
+            }
+
+            var dsDon = await query
+                .OrderByDescending(d => d.NgayThiDau)
+                .ThenBy(d => d.KhungGio.GioBatDau)
+                .ToListAsync();
+
+            ViewBag.CurrentStatus = status;
+            return View(dsDon);
+        }
+
+        // POST: /Owner/XacNhanDon
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> XacNhanDon(int id)
+        {
+            var don = await _context.DatSans
+                .Include(d => d.KhungGio)
+                .ThenInclude(k => k.SanBong)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (don == null) return NotFound();
+
+            var ownerId = GetOwnerId();
+            if (don.KhungGio.SanBong.OwnerId != ownerId)
+                return Unauthorized();
+
+            don.TrangThai = "DaXacNhan";
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Đã xác nhận đơn đặt sân ngày {don.NgayThiDau:dd/MM/yyyy}.";
+            return RedirectToAction("DanhSachDonDat", new { status = ViewBag.CurrentStatus ?? "ChoDuyet" });
+        }
+
+        // POST: /Owner/TuChoiDon
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> TuChoiDon(int id, string lyDoTuChoi = "")
+        {
+            var don = await _context.DatSans
+                .Include(d => d.KhungGio)
+                .ThenInclude(k => k.SanBong)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (don == null) return NotFound();
+
+            var ownerId = GetOwnerId();
+            if (don.KhungGio.SanBong.OwnerId != ownerId)
+                return Unauthorized();
+
+            don.TrangThai = "DaHuy";
+            // Có thể lưu lý do từ chối vào đâu đó, ví dụ GhiChuSuCo
+            don.GhiChuSuCo = lyDoTuChoi;
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"Đã từ chối đơn đặt sân ngày {don.NgayThiDau:dd/MM/yyyy}.";
+            return RedirectToAction("DanhSachDonDat", new { status = ViewBag.CurrentStatus ?? "ChoDuyet" });
+        }
         // ══════════════════════════════════════════════════════════
         // 8. BÁO CÁO CHI NHÁNH
         // ══════════════════════════════════════════════════════════
         public async Task<IActionResult> BaoCao(
-            string loai = "thang", int? nam = null, int? thang = null)
+    string loai = "thang", int? nam = null, int? thang = null, int? sanId = null)
         {
             var now = DateTime.Now;
             nam ??= now.Year;
             thang ??= now.Month;
-            ViewBag.Loai = loai; ViewBag.Nam = nam; ViewBag.Thang = thang;
+            ViewBag.Loai = loai; ViewBag.Nam = nam; ViewBag.Thang = thang; ViewBag.SanId = sanId;
 
             var ownerId = GetOwnerId();
-            var sanIds = await SanCuaToi().Select(s => s.Id).ToListAsync();
+            var dsSan = await SanCuaToi().Where(s => s.TrangThaiDuyet == "DaDuyet").ToListAsync();
+            ViewBag.DanhSachSan = dsSan;
+
+            // Nếu có sanId, chỉ lấy sân đó; nếu không thì lấy tất cả
+            var sanIds = sanId.HasValue && sanId.Value > 0
+                ? new List<int> { sanId.Value }
+                : dsSan.Select(s => s.Id).ToList();
+
+            if (!sanIds.Any())
+            {
+                ViewBag.Data = new List<object>();
+                ViewBag.TongThuThuan = 0;
+                ViewBag.TongLuot = 0;
+                ViewBag.TyLeLapDay = new List<object>();
+                ViewBag.HieuSuatStaff = new List<object>();
+                ViewBag.TieuDe = "Không có sân nào được chọn";
+                return View();
+            }
 
             IQueryable<DatSan> baseQ = _context.DatSans
                 .Include(d => d.KhungGio).ThenInclude(k => k.SanBong)
@@ -559,7 +754,6 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
                         data.Add(BuildOwnerPoint($"{ng}/{thang}", rows, tyLeMap));
                     }
                     break;
-
                 case "tuan":
                     batDau = new DateTime(nam.Value, thang.Value, 1);
                     ketThuc = batDau.AddMonths(1);
@@ -573,7 +767,6 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
                         cur = kt; t++;
                     }
                     break;
-
                 case "quy":
                     batDau = new DateTime(nam.Value, 1, 1);
                     ketThuc = new DateTime(nam.Value + 1, 1, 1);
@@ -585,7 +778,6 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
                         data.Add(BuildOwnerPoint($"Q{q}/{nam}", rows, tyLeMap));
                     }
                     break;
-
                 case "nam":
                     batDau = new DateTime(now.Year - 4, 1, 1);
                     ketThuc = new DateTime(now.Year + 1, 1, 1);
@@ -597,7 +789,6 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
                         data.Add(BuildOwnerPoint($"{y}", rows, tyLeMap));
                     }
                     break;
-
                 default: // thang
                     batDau = new DateTime(nam.Value, 1, 1);
                     ketThuc = new DateTime(nam.Value + 1, 1, 1);
@@ -616,10 +807,14 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
             ViewBag.TongThuThuan = data.Sum(d => (double)((dynamic)d).thuThuan);
             ViewBag.TongLuot = data.Sum(d => (int)((dynamic)d).soLuot);
 
-            // Tỷ lệ lấp đầy từng sân
-            ViewBag.TyLeLapDay = await SanCuaToi()
+            // Tỷ lệ lấp đầy: nếu có sanId thì chỉ tính cho sân đó, còn không thì tính cho tất cả
+            var queryLapDay = SanCuaToi()
                 .Include(s => s.KhungGios)
-                .Where(s => s.TrangThaiDuyet == "DaDuyet")
+                .Where(s => s.TrangThaiDuyet == "DaDuyet");
+            if (sanId.HasValue && sanId.Value > 0)
+                queryLapDay = queryLapDay.Where(s => s.Id == sanId.Value);
+
+            ViewBag.TyLeLapDay = await queryLapDay
                 .Select(s => new
                 {
                     Ten = s.TenSan,
@@ -627,10 +822,8 @@ Bên B xác nhận đã đọc, hiểu và đồng ý toàn bộ các điều kh
                     DaDat = s.KhungGios.Count(k => k.TrangThai == "DaDat")
                 }).ToListAsync();
 
-            // Hiệu suất Staff
-            var allRows = await baseQ
-                .Where(d => d.ThoiGianTao >= batDau && d.ThoiGianTao < ketThuc)
-                .ToListAsync();
+            // Hiệu suất Staff (cũng lọc theo sanId nếu có)
+            var allRows = await baseQ.ToListAsync();
             ViewBag.HieuSuatStaff = allRows
                 .GroupBy(d => d.StaffCheckIn?.HoTen ?? "Chưa check-in")
                 .Select(g => new

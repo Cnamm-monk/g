@@ -38,6 +38,10 @@ public partial class SanBong
     public int OwnerId { get; set; }
 
     public bool DaKyHopDong { get; set; }
+    public int ThoiGianGiuCho { get; set; } = 15;
+    public int ThoiGianHuyTruocGioDa { get; set; } = 120;
+    public decimal PhanTramHoanCocDungHan { get; set; } = 1.00m;
+    public decimal PhanTramHoanCocTreHan { get; set; } = 0.00m;
 
     public DateTime? NgayKyHopDong { get; set; }
 

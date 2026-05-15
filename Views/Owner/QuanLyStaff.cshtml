@@ -186,6 +186,21 @@
     .modal-header, .modal-footer {
         border-color: var(--db-border);
     }
+    .btn-remove-assign {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #dc2626;
+        font-size: 12px;
+        padding: 0 4px;
+        border-radius: 50%;
+        transition: 0.2s;
+    }
+
+        .btn-remove-assign:hover {
+            color: #b91c1c;
+            background: rgba(220,38,38,0.1);
+        }
 
     .form-control-custom, .form-select-custom {
         background: var(--db-surface);
@@ -230,6 +245,7 @@
             <a href="/Owner" class="nav-btn">📊 Tổng quan</a>
             <a href="/Owner/DanhSachSan" class="nav-btn">🏟️ Danh sách sân</a>
             <a href="/Owner/DangKySan" class="nav-btn">➕ Đăng ký sân</a>
+            <a href="/Owner/DanhSachDonDat" class="nav-btn">📋 Duyệt lịch</a>
             <a href="/Owner/QuanLyStaff" class="nav-btn nav-btn-active">👷 Nhân viên</a>
             <a href="/Owner/BaoCao" class="nav-btn">📈 Báo cáo</a>
         </div>
@@ -280,9 +296,24 @@
                             <td>
                                 @if (staff.StaffSanPhanCongs != null && staff.StaffSanPhanCongs.Any())
                                 {
-                                    foreach (var p in staff.StaffSanPhanCongs)
+                                    @foreach (var p in staff.StaffSanPhanCongs)
                                     {
-                                        <span class="badge-staff">🏟️ @(p.SanBong?.TenSan ?? "Đã xóa")</span>
+                                        <span class="badge-staff" style="display: inline-flex; align-items: center; gap: 6px; margin: 2px 4px;">
+                                            🏟️ @(p.SanBong?.TenSan ?? "Đã xóa")
+                                            @if (p.SanBong != null)
+                                            {
+                                                <form method="post" action="/Owner/XoaGanSanChoStaff" style="display: inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="staffId" value="@staff.Id" />
+                                                    <input type="hidden" name="sanBongId" value="@p.SanBongId" />
+                                                    <button type="submit" class="btn-remove-assign"
+                                                            style="background: none; border: none; cursor: pointer; color: #dc2626; font-size: 12px; padding: 0 4px;"
+                                                            onclick="return confirm('Xóa gán sân @p.SanBong.TenSan cho nhân viên @staff.HoTen?')">
+                                                        ✕
+                                                    </button>
+                                                </form>
+                                            }
+                                        </span>
                                     }
                                 }
                                 else
