@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Web_Stadium")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e8eecfe2cea3302d410d4ed179838e19711d8691")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eec2188c133030883dd3edba26080553f83916b0")]
 [assembly: System.Reflection.AssemblyProductAttribute("Web_Stadium")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Web_Stadium")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
